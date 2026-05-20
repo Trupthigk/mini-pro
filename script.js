@@ -1,204 +1,126 @@
-let currentUser = null;
-
-let users = JSON.parse(localStorage.getItem("users")) || [
-    { id: 1, name: "Thrupthi", balance: 800 },
-    { id: 2, name: "User2", balance: 700 }
+let users = [
+    {id:1, name:"Thrupthi", balance:15000},
+    {id:2, name:"Rahul", balance:5000},
+    {id:3, name:"Priya", balance:7000}
 ];
 
-let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
-let txnId = transactions.length + 1;
+let transactionCount = 0;
 
-let chartInstance;
+showUsers();
 
+/* Show Users */
 
-// Save
-function saveData() {
-    localStorage.setItem("users", JSON.stringify(users));
-    localStorage.setItem("transactions", JSON.stringify(transactions));
-}
+function showUsers(){
 
+    let usersList = document.getElementById("usersList");
 
-// Login
-function login() {
-    let id = parseInt(document.getElementById("loginId").value);
+    usersList.innerHTML = "";
 
-    let user = users.find(u => u.id === id);
+    users.forEach(user => {
 
-    if (!user) {
-        alert("❌ Invalid User ID");
-        return;
-    }
-
-    currentUser = user;
-
-    document.getElementById("loginSection").style.display = "none";
-    document.getElementById("appSection").style.display = "block";
-
-    document.getElementById("welcome").innerText = "👋 Welcome " + user.name;
-
-    displayUsers();
-    displayTransactions(user.id);
-    showChart();
-}
-
-
-// Display users
-function displayUsers() {
-    let table = document.getElementById("usersTable");
-
-    table.innerHTML = "<tr><th>ID</th><th>Name</th><th>Balance</th></tr>";
-
-    users.forEach(u => {
-        table.innerHTML += `
-            <tr>
-                <td>${u.id}</td>
-                <td>${u.name}</td>
-                <td>${u.balance}</td>
-            </tr>
+        usersList.innerHTML += `
+        <li>
+        ID: ${user.id} | ${user.name} | Balance: ₹${user.balance}
+        </li>
         `;
+
     });
+
 }
 
+/* Add User */
 
-// Display transactions
-function displayTransactions(filterId = null) {
-    let table = document.getElementById("transactionTable");
+function addUser(){
 
-    table.innerHTML = `
-        <tr>
-            <th>ID</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Time</th>
-        </tr>
-    `;
+    let newUser = document.getElementById("newUser").value;
 
-    let filtered = transactions;
-
-    if (filterId) {
-        filtered = transactions.filter(t =>
-            t.senderId === filterId || t.receiverId === filterId
-        );
-    }
-
-    filtered.forEach(t => {
-        table.innerHTML += `
-            <tr>
-                <td>${t.id}</td>
-                <td>${t.sender}</td>
-                <td>${t.receiver}</td>
-                <td>${t.amount}</td>
-                <td>${t.time}</td>
-            </tr>
-        `;
-    });
-}
-
-
-// Transfer money
-function transfer() {
-    let receiverId = parseInt(document.getElementById("receiver").value);
-    let amount = parseInt(document.getElementById("amount").value);
-
-    let res = document.getElementById("result");
-
-    if (!receiverId || !amount) {
-        res.innerText = "⚠️ Fill all fields!";
-        res.style.color = "red";
+    if(newUser === ""){
+        alert("Enter User Name");
         return;
     }
 
-    let sender = currentUser;
-    let receiver = users.find(u => u.id === receiverId);
+    let newId = users.length + 1;
 
-    if (!receiver || sender.id === receiver.id) {
-        res.innerText = "❌ Invalid transfer!";
-        res.style.color = "red";
+    users.push({
+        id:newId,
+        name:newUser,
+        balance:0
+    });
+
+    document.getElementById("totalUsers").innerText = users.length;
+
+    showUsers();
+
+    document.getElementById("newUser").value = "";
+
+}
+
+/* Send Money */
+
+function sendMoney(){
+
+    let senderId = Number(document.getElementById("senderId").value);
+    let receiverId = Number(document.getElementById("receiverId").value);
+    let amount = Number(document.getElementById("amount").value);
+
+    let sender = users.find(user => user.id === senderId);
+    let receiver = users.find(user => user.id === receiverId);
+
+    if(!sender || !receiver){
+        alert("Invalid User ID");
         return;
     }
 
-    if (sender.balance < amount) {
-        res.innerText = "❌ Insufficient Balance!";
-        res.style.color = "red";
+    if(amount <= 0){
+        alert("Enter valid amount");
+        return;
+    }
+
+    if(sender.balance < amount){
+        alert("Insufficient Balance");
         return;
     }
 
     sender.balance -= amount;
     receiver.balance += amount;
 
-    transactions.push({
-        id: txnId++,
-        sender: sender.name,
-        receiver: receiver.name,
-        senderId: sender.id,
-        receiverId: receiver.id,
-        amount: amount,
-        time: new Date().toLocaleString()
-    });
+    transactionCount++;
 
-    saveData();
+    document.getElementById("totalTransactions").innerText = transactionCount;
 
-    res.innerText = "✅ Transfer Successful!";
-    res.style.color = "green";
+    let transactionList = document.getElementById("transactionList");
 
-    displayUsers();
-    displayTransactions(currentUser.id);
-    showChart();
+    transactionList.innerHTML += `
+    <li>
+    ${sender.name} sent ₹${amount} to ${receiver.name}
+    </li>
+    `;
 
-    document.getElementById("receiver").value = "";
+    showUsers();
+
+    document.getElementById("senderId").value = "";
+    document.getElementById("receiverId").value = "";
     document.getElementById("amount").value = "";
+
 }
 
+/* Search Transaction */
 
-// Add user
-function addUser() {
-    let name = document.getElementById("newName").value;
-    let balance = parseInt(document.getElementById("newBalance").value);
+function searchTransaction(){
 
-    if (!name || !balance) return;
+    let input = document.getElementById("searchUser").value.toLowerCase();
 
-    let newId = users.length + 1;
+    let items = document.querySelectorAll("#transactionList li");
 
-    users.push({ id: newId, name, balance });
+    items.forEach(item => {
 
-    saveData();
-    displayUsers();
-}
-
-
-// Filter
-function filterTransactions() {
-    let id = parseInt(document.getElementById("filterId").value);
-    displayTransactions(id);
-}
-
-
-// Reset
-function resetData() {
-    localStorage.clear();
-    location.reload();
-}
-
-
-// Chart
-function showChart() {
-    let ctx = document.getElementById("chart").getContext("2d");
-
-    let labels = transactions.map(t => "Txn " + t.id);
-    let data = transactions.map(t => t.amount);
-
-    if (chartInstance) {
-        chartInstance.destroy();
-    }
-
-    chartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-            labels: labels,
-            datasets: [{
-                label: "Transaction Amount",
-                data: data
-            }]
+        if(item.innerText.toLowerCase().includes(input)){
+            item.style.display = "block";
         }
+        else{
+            item.style.display = "none";
+        }
+
     });
-}
-function logout() {
-    location.reload();
+
 }

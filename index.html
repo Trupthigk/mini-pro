@@ -2,63 +2,105 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Mini Banking System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Banking Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<h1>💸 Mini Banking System</h1>
+<div class="container">
 
-<!-- LOGIN -->
-<div id="loginSection" class="card">
-    <h2>🔐 Login</h2>
-    <input type="number" id="loginId" placeholder="Enter User ID">
-    <button onclick="login()">Login</button>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>💸 Banking</h2>
+
+        <button>🏠 Dashboard</button>
+        <button>💸 Transfer</button>
+        <button>👥 Users</button>
+        <button>📜 Transactions</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <h1>Mini Banking Dashboard</h1>
+
+        <!-- Cards -->
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Balance</h3>
+                <p id="totalBalance">₹27000</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Users</h3>
+                <p id="totalUsers">3</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Transactions</h3>
+                <p id="totalTransactions">0</p>
+            </div>
+
+        </div>
+
+        <!-- Transfer Money -->
+        <div class="box">
+
+            <h2>💸 Transfer Money</h2>
+
+            <input type="number" id="receiverId" placeholder="Receiver ID">
+
+            <input type="number" id="amount" placeholder="Amount">
+
+            <button onclick="sendMoney()">Send Money</button>
+
+        </div>
+
+        <!-- Add User -->
+        <div class="box">
+
+            <h2>➕ Add User</h2>
+
+            <input type="text" id="newUser" placeholder="User Name">
+
+            <button onclick="addUser()">Add User</button>
+
+        </div>
+
+        <!-- Users -->
+        <div class="box">
+
+            <h2>👥 Users</h2>
+
+            <ul id="usersList"></ul>
+
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+
+            <input type="text" id="searchUser" placeholder="Search Transaction">
+
+            <button onclick="searchTransaction()">Search</button>
+
+        </div>
+
+        <!-- Transactions -->
+        <div class="box">
+
+            <h2>📜 Transactions</h2>
+
+            <ul id="transactionList"></ul>
+
+        </div>
+
+    </div>
+
 </div>
 
-<!-- MAIN APP -->
-<div class="card">
-    <h2 id="welcome"></h2>
- <button onclick="logout()">Logout</button>
-</div>
-
-    <div class="card">
-        <h3>💸 Transfer Money</h3>
-        <input type="number" id="receiver" placeholder="Receiver ID">
-        <input type="number" id="amount" placeholder="Amount">
-        <button onclick="transfer()">Send Money</button>
-        <p id="result"></p>
-    </div>
-
-    <div class="card">
-        <h3>➕ Add User</h3>
-        <input type="text" id="newName" placeholder="Name">
-        <input type="number" id="newBalance" placeholder="Balance">
-        <button onclick="addUser()">Add User</button>
-    </div>
-
-    <div class="card">
-        <h3>👥 Users</h3>
-        <table id="usersTable"></table>
-    </div>
-
-    <div class="card">
-        <h3>📜 Transactions</h3>
-        <input type="number" id="filterId" placeholder="Filter by ID">
-        <button onclick="filterTransactions()">Filter</button>
-        <button onclick="resetData()">Reset</button>
-        <table id="transactionTable"></table>
-    </div>
-
-    <div class="card">
-        <h3>📊 Transaction Chart</h3>
-        <canvas id="chart"></canvas>
-    </div>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="script.js"></script>
 
 </body>

@@ -1,25 +1,25 @@
--- Reset (important)
 DROP TABLE IF EXISTS Transactions;
 DROP TABLE IF EXISTS Users;
 
--- Create tables
 CREATE TABLE Users (
-    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE,
-    password TEXT NOT NULL,
-    balance REAL DEFAULT 0
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    balance DECIMAL(10,2) DEFAULT 0
 );
 
 CREATE TABLE Transactions (
-    transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sender_id INTEGER,
-    receiver_id INTEGER,
-    amount REAL,
-    transaction_date TEXT,
+    transaction_id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_id INT,
+    receiver_id INT,
+    amount DECIMAL(10,2),
+    transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
     FOREIGN KEY (sender_id) REFERENCES Users(user_id),
     FOREIGN KEY (receiver_id) REFERENCES Users(user_id)
 );
+
 
 -- Insert users
 INSERT INTO Users (name, email, password, balance)
